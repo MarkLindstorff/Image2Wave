@@ -10,3 +10,8 @@ dependencies = [
     "pillow>=12.1.1",
     "scipy>=1.17.0",
 ]
+[project.scripts]
+image2wave = "image2wave.main:cli"
+
+[tool.uv]
+package = true

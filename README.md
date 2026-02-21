@@ -1,77 +1,85 @@
 # Image2Wave
 
-**Image2Wave** er et Python-værktøj, der konverterer et billede (JPG/PNG) til en **WAV-fil**, der kan bruges som **wavetable** i synthesizere.
+**Image2Wave** is a Python tool that converts an image (JPG/PNG) into a **WAV file** that can be used as a **wavetable** in synthesizers such as Serum.
 
-Projektet er designet til først at køre som **CLI-tool**, og senere (evt.) få en **GUI med drag’n’drop**.
-
----
-
-## Idéen (kort fortalt)
-
-Jeg vil kunne tage et vilkårligt billede og omdanne det til lyd på en forudsigelig måde:
-
-- Billede → “heightmap” / lysstyrke-data
-- Lysstyrke → amplitude
-- Rækker af pixels → wavetable-cyklusser
-- Output → WAV (PCM), klar til wavetable-brug
+The project currently runs as a **CLI tool**, with potential plans for a **GUI with drag-and-drop** in the future.
 
 ---
 
-## Valgt metode: Scanline
+## Concept
 
-Den valgte konvertering er **scanline-metoden**:
+The goal is to transform any image into sound in a predictable and controllable way:
 
-- **Én række pixels = én waveform-cyklus**
-- **Pixel brightness = amplitude**
-- Til sidst:
-  - normaliser amplitude til `-1..1`
-  - skriv som PCM
-  - gem som `.wav`
+- Image → heightmap (brightness data)
+- Brightness → amplitude
+- Scanlines → wavetable frames
+- Output → WAV file ready for wavetable import
 
 ---
 
-## TODO / Roadmap
+## Conversion Method: Scanline
 
-### MVP (CLI)
-- [ ] Lav script der konverterer billede (JPG/PNG) til heightmap / lysstyrke-data  
-- [ ] Lav script der konverterer heightmap til WAV-fil der kan bruges som wavetable  
-- [ ] Skal kunne køres via CLI
+The current implementation uses the **scanline method**:
 
-### Mulige forbedringer
-- [ ] Perfekt looping (fase-kontinuitet / fade / smoothing)
-- [ ] Mulighed for mono/stereo output
-- [ ] Wavetable-bank (flere cyklusser i én fil / flere filer)
-- [ ] Parametre: størrelse, ant. samples pr. cyklus, interpolation, smoothing, normalisering osv.
+- The image is converted to grayscale
+- Columns are sampled across the image width
+- Each sampled column becomes one waveform cycle
+- Brightness (`0..1`) is mapped to amplitude (`-1..1`)
+- Frames are resampled to a fixed size
+- DC offset is removed
+- Global normalization is applied
+- Frames are concatenated into a mono WAV file
 
-### GUI (evt.)
-- [ ] Drag’n’drop GUI
+### Default wavetable format
 
-Mulige frameworks:
-- Tkinter → simpelt og indbygget
-- PyQt / PySide → mere “pro”
-- DearPyGui → god til audio-tools
-- Web-UI med Python backend → fleksibelt
+- **256 frames**
+- **2048 samples per frame**
+- **44.1 kHz**
+- **32-bit float WAV**
+- Small loop crossfade (16 samples) enabled
 
----
-
-## Kreative valg (vigtige beslutninger)
-
-Dette projekt handler i høj grad om mappingen fra billede → lyd:
-
-- Hvordan mappe billede → waveform?
-- Skal én pixelrække = én wavetable?
-- Skal hele billedet = wavetable-bank?
-- Skal output være mono eller stereo?
-- Skal den loope perfekt?
-
-**Nuværende valg:** Scanline (1 række = 1 cyklus, brightness → amplitude)
+This format works well for wavetable synthesizers like Serum.
 
 ---
 
-## CLI (planlagt brug)
+## Usage
 
-> Kommandoer/flags er ikke implementeret endnu – dette er en foreslået form.
+### Install dependencies
+Make sure to run:
 
-Eksempel:
 ```bash
-image2wave input.png -o output.wav --samples 2048 --rows 64 --mono
+uv sync
+```
+
+So that dependencies are installed
+
+### Run the tool
+```bash
+uv run image2wave input.png
+```
+
+Outputs will be saved to:
+```code
+exports/input.wav
+```
+
+To specify custom output:
+```bash
+uv run image2wave input.png custom_output.wav
+```
+
+## File structure
+
+```code
+image2wave/
+├── image2wave/
+│   ├── __init__.py
+│   ├── main.py
+│   ├── image_loader.py
+│   ├── heightmap.py
+│   ├── wavetable.py
+│   └── exporter.py
+├── exports/
+├── pyproject.toml
+└── README.md
+```
