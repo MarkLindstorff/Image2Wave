@@ -1,0 +1,12 @@
+[project]
+name = "image2wave"
+version = "0.1.0"
+description = "Image to Wave file converter"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "click>=8.3.1",
+    "numpy>=2.4.2",
+    "pillow>=12.1.1",
+    "scipy>=1.17.0",
+]
